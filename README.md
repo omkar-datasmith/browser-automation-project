@@ -4,22 +4,23 @@
 This project is a browser automation system built using **Python and Playwright**.  
 It automates login-session-based workflows and performs actions on web platforms using a persistent browser context.
 
-The system is designed to demonstrate:
-- Browser automation
-- Session persistence
-- Secure handling of authentication state
-- Web interaction using modern automation tools
+It demonstrates:
+- Browser automation using Playwright
+- Session persistence across runs
+- Secure authentication state handling
+- Modular and extensible bot architecture
+- Robust web interaction workflows
 
 ---
 
 ## ⚙️ Features
 
-- Persistent login session support
-- Automated browser navigation
-- Cookie/session-based authentication handling
-- Modular bot structure (easy to extend)
-- Error handling for authentication failures
-- Headless and non-headless execution support
+- 🔐 Persistent login session support
+- 🌐 Automated browser navigation
+- 🍪 Cookie/session-based authentication handling
+- 🧩 Modular bot workflow design
+- ⚠️ Error handling for login/session failures
+- 🖥️ Supports both headless and non-headless modes
 
 ---
 
@@ -27,8 +28,8 @@ The system is designed to demonstrate:
 
 - Python 3.x
 - Playwright
-- Async IO
-- JSON for configuration/session handling
+- AsyncIO
+- JSON (configuration & session storage)
 
 ---
 
@@ -36,9 +37,9 @@ The system is designed to demonstrate:
 project/
 ├── server.py # Main automation logic
 ├── bot.py # Bot workflow functions
-├── utils.py # Helper functions (if any)
+├── utils.py # Helper utilities (if any)
 ├── requirements.txt # Dependencies
-├── README.md
+├── README.md # Documentation
 └── .env.example # Sample environment variables
 
 ---
@@ -46,12 +47,12 @@ project/
 ## 🚀 How It Works
 
 ### 1. First Run (Setup)
-- The browser opens in non-headless mode
+- Browser launches in non-headless mode
 - User logs in manually
-- Session is saved locally using Playwright persistent context
+- Session data is saved locally (persistent context)
 
-### 2. Future Runs
-- Browser reuses saved session
+### 2. Subsequent Runs
+- Saved session is reused
 - No login required
 - Automation runs directly on authenticated session
 
@@ -59,16 +60,18 @@ project/
 
 ## 🔐 Security Notes
 
-- No API keys or credentials are hardcoded
-- Sensitive files such as:
+- No credentials or API keys are hardcoded
+- Sensitive files are excluded from the repository:
   - `.env`
-  - session storage
-  - cookies  
-  are excluded from the repository for security reasons
+  - session storage files
+  - cookies / auth state files
+
+Add these to `.gitignore`:
+
 
 ---
 
-## ▶️ Installation
+## ▶️ Installation & Setup
 
 ```bash
 pip install -r requirements.txt
