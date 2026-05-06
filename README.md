@@ -1,79 +1,47 @@
-# 🌐 Browser Automation System (Playwright-based)
+# Auto Bidding Bot (LinkedIn & X)
 
-## 📌 Overview
-This project is a browser automation system built using **Python and Playwright**.  
-It automates login-session-based workflows and performs actions on web platforms using a persistent browser context.
+## Overview
 
-It demonstrates:
-- Browser automation using Playwright
-- Session persistence across runs
-- Secure authentication state handling
-- Modular and extensible bot architecture
-- Robust web interaction workflows
+This project automates detection of hiring posts and generates personalized freelance bid comments.
 
----
+## Tech Stack
 
-## ⚙️ Features
+* n8n (workflow automation)
+* Python + Playwright (browser automation)
+* Groq API (AI comment generation)
+* SQLite (deduplication)
 
-- 🔐 Persistent login session support
-- 🌐 Automated browser navigation
-- 🍪 Cookie/session-based authentication handling
-- 🧩 Modular bot workflow design
-- ⚠️ Error handling for login/session failures
-- 🖥️ Supports both headless and non-headless modes
+## Features
 
----
+* Detects hiring posts using keywords
+* Generates human-like AI comments
+* Avoids duplicate commenting
+* Simulates human behavior (typing, delays, scrolling)
+* Uses persistent login sessions
 
-## 🧠 Tech Stack
+## Setup Instructions
 
-- Python 3.x
-- Playwright
-- AsyncIO
-- JSON (configuration & session storage)
+1. Install dependencies:
+   pip install -r requirements.txt
+   playwright install
 
----
+2. Start server:
+   uvicorn server:app --host 127.0.0.1 --port 8000
 
-## 📂 Project Structure
-project/
-├── server.py # Main automation logic
-├── bot.py # Bot workflow functions
-├── utils.py # Helper utilities (if any)
-├── requirements.txt # Dependencies
-├── README.md # Documentation
-└── .env.example # Sample environment variables
+3. Import workflow.json into n8n
 
----
+4. Add Groq API key
 
-## 🚀 How It Works
+5. Execute workflow
 
-### 1. First Run (Setup)
-- Browser launches in non-headless mode
-- User logs in manually
-- Session data is saved locally (persistent context)
+## Notes
 
-### 2. Subsequent Runs
-- Saved session is reused
-- No login required
-- Automation runs directly on authenticated session
+* CAPTCHA may appear due to platform security
+* System is designed to mimic human behavior and reduce detection risk
+* Rate limits are implemented for safety
 
----
+## Future Improvements
 
-## 🔐 Security Notes
-
-- No credentials or API keys are hardcoded
-- Sensitive files are excluded from the repository:
-  - `.env`
-  - session storage files
-  - cookies / auth state files
-
-Add these to `.gitignore`:
-
-
----
-
-## ▶️ Installation & Setup
-
-```bash
-pip install -r requirements.txt
-playwright install
-python server.py
+* Proxy integration
+* Multi-account rotation
+* AI-based post relevance scoring

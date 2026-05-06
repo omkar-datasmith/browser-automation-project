@@ -1,0 +1,354 @@
+{
+  "name": "Auto Bidding Bot",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "node-manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 340]
+    },
+    {
+      "parameters": {
+        "url": "https://dummyjson.com/posts",
+        "method": "GET",
+        "options": {}
+      },
+      "id": "node-fetch-posts",
+      "name": "Fetch Posts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [460, 340]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "posts",
+        "options": {}
+      },
+      "id": "node-split-posts",
+      "name": "Split Posts",
+      "type": "n8n-nodes-base.itemLists",
+      "typeVersion": 3,
+      "position": [680, 340]
+    },
+    {
+      "parameters": {
+        "jsCode": "const keywords = ['hiring', 'developer', 'freelancer', 'project', 'looking for', 'need a dev'];\nconst results = [];\nfor (const item of $input.all()) {\n  const body = (item.json.body || '').toLowerCase();\n  const title = (item.json.title || '').toLowerCase();\n  const combined = body + ' ' + title;\n  const matched = keywords.some(kw => combined.includes(kw));\n  if (matched) {\n    results.push(item);\n  }\n}\nreturn results;"
+      },
+      "id": "node-keyword-filter",
+      "name": "Keyword Filter",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 340]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $input.all().length }}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "id": "node-if-has-posts",
+      "name": "Has Filtered Posts?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1120, 340]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "error",
+              "value": "No relevant posts found"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-no-data-handler",
+      "name": "No Data Handler",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [1120, 560]
+    },
+    {
+      "parameters": {
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama3-8b-8192\",\n  \"max_tokens\": 200,\n  \"temperature\": 0.8,\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a skilled freelance developer writing a bid comment on a hiring post. Sound human — not salesy or robotic. Write in first person. Exactly 3-4 lines. No emojis. No bullet points. End with a soft call to action.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Here is a hiring post: \\\"{{ $json['body'] }}\\\". Write a 3-4 line bid comment I can post as a reply. Reference the post content and include a soft CTA.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "node-groq-ai",
+      "name": "Groq AI Comment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1340, 340]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json['choices'][0]['message']['content'] }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "node-if-ai-ok",
+      "name": "AI Response Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1560, 340]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "error",
+              "value": "AI failed to generate comment"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-ai-error-handler",
+      "name": "AI Error Handler",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [1560, 560]
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:8000/run-bot",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"comment\": \"{{ $json['choices'][0]['message']['content'] }}\",\n  \"platform\": \"both\"\n}",
+        "options": {}
+      },
+      "id": "node-python-bot",
+      "name": "Call Python Bot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1780, 340]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json['status'] }}",
+              "operation": "equal",
+              "value2": "success"
+            }
+          ]
+        }
+      },
+      "id": "node-if-bot-ok",
+      "name": "Bot Succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [2000, 340]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "error",
+              "value": "Python bot execution failed"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-python-error-handler",
+      "name": "Python Error Handler",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [2000, 560]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "status",
+              "value": "success"
+            },
+            {
+              "name": "comment",
+              "value": "={{ $('Groq AI Comment').item.json['choices'][0]['message']['content'] }}"
+            },
+            {
+              "name": "bot_response",
+              "value": "={{ JSON.stringify($json['results']) }}"
+            },
+            {
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-logger",
+      "name": "Logger",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [2220, 340]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Posts": {
+      "main": [
+        [
+          {
+            "node": "Split Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Posts": {
+      "main": [
+        [
+          {
+            "node": "Keyword Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keyword Filter": {
+      "main": [
+        [
+          {
+            "node": "Has Filtered Posts?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Filtered Posts?": {
+      "main": [
+        [
+          {
+            "node": "Groq AI Comment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Data Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq AI Comment": {
+      "main": [
+        [
+          {
+            "node": "AI Response Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Response Valid?": {
+      "main": [
+        [
+          {
+            "node": "Call Python Bot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Error Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Python Bot": {
+      "main": [
+        [
+          {
+            "node": "Bot Succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot Succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Logger",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Python Error Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {}
+}n8n n8nnnn
