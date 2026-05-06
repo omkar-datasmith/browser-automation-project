@@ -33,3 +33,43 @@ The system is designed to demonstrate:
 ---
 
 ## 📂 Project Structure
+project/
+├── server.py # Main automation logic
+├── bot.py # Bot workflow functions
+├── utils.py # Helper functions (if any)
+├── requirements.txt # Dependencies
+├── README.md
+└── .env.example # Sample environment variables
+
+---
+
+## 🚀 How It Works
+
+### 1. First Run (Setup)
+- The browser opens in non-headless mode
+- User logs in manually
+- Session is saved locally using Playwright persistent context
+
+### 2. Future Runs
+- Browser reuses saved session
+- No login required
+- Automation runs directly on authenticated session
+
+---
+
+## 🔐 Security Notes
+
+- No API keys or credentials are hardcoded
+- Sensitive files such as:
+  - `.env`
+  - session storage
+  - cookies  
+  are excluded from the repository for security reasons
+
+---
+
+## ▶️ Installation
+
+```bash
+pip install -r requirements.txt
+playwright install
